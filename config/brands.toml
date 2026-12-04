@@ -38,6 +38,14 @@ daily_cap = 30                           # hard max 30
 client_id = "REPLACE_MICROSOFT_CLIENT_ID"
 token_url = "https://login.microsoftonline.com/common/oauth2/v2.0/token"
 
+[sheets]
+# Google Sheets CRM. Spreadsheet ID is the long id in the sheet's URL (not secret).
+# Uses the same Google Cloud desktop client as YouTube unless client_id is set here.
+# Tokens and client secret live in Keychain under socialops.google (access_token, refresh_token, client_secret).
+spreadsheet_id = "REPLACE_SPREADSHEET_ID"
+tab = "Leads"
+client_id = ""
+
 [llm]
 model = "claude-haiku-5-5"   # caption drafting; key lives in Keychain as socialops.claude / api_key
 max_tokens = 800

@@ -239,3 +239,16 @@ python -m socialops outreach-status
 - Daily cap defaults to 30 and can't go above 30. Your plan says to warm up for 2 to 3 weeks: set `daily_cap` lower in `[outreach]` during warm-up.
 - A definite send error stops that contact. An unclear error holds it until you check Outlook Sent Items.
 - Outreach is not on the 5-minute scheduler yet. Run `outreach-send` and `outreach-replies` on your own schedule.
+
+## Google Sheets CRM (M12)
+
+Setup, once: Google Cloud desktop client with the Sheets API enabled (same project as YouTube works). Put its client ID in `[sheets] client_id` (or leave it blank to reuse `[youtube] client_id`). Put the spreadsheet ID from the sheet's URL in `[sheets] spreadsheet_id`. In Keychain under `socialops.google`: `refresh_token` and `client_secret`.
+
+```bash
+python -m socialops --live crm-sync --brand clas_by_fred
+```
+
+- The app owns columns A to K. Column L is for your notes and is never touched.
+- Stage edits you type in the sheet are applied through the same rules as the app. You can't move a lead to qualified in the sheet; that stays an approval in the app.
+- Rows are rewritten only when they differ.
+- Values starting with `=`, `+`, `-`, or `@` are stored as text.

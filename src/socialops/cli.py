@@ -269,6 +269,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("outreach-status", help="contacts by status and today's send count")
 
+    cs = sub.add_parser("crm-sync", help="sync leads with the Google Sheet (stage edits in, data out)")
+    cs.add_argument("--brand", required=True)
+
     d = sub.add_parser("draft-week", help="draft captions with Claude for a brand and week")
     d.add_argument("--brand", required=True)
     d.add_argument("--week", type=_date, required=True)
@@ -759,6 +762,25 @@ def main(argv: list[str] | None = None) -> int:
             except (_o.OutreachError, _CE) as exc:
                 print(str(exc), file=sys.stderr)
                 return 2
+            return 0
+
+        if args.command == "crm-sync":
+            from .crm_sync import SyncError, sync
+            from .secrets import KeychainStore as _KS
+            store = None if guard.dry_run else _KS()
+            try:
+                rep = sync(conn, cfg, args.brand, store, guard)
+            except SyncError as exc:
+                print(f"blocked: {exc}", file=sys.stderr)
+                return 2
+            if guard.dry_run:
+                print(f"dry-run: would sync {rep.pushed} lead rows (reads and writes the sheet; run with --live)")
+                return 0
+            for line in rep.pulled:
+                print(f"from sheet: {line}")
+            for line in rep.refused:
+                print(f"refused: {line}")
+            print(f"header written: {rep.header_written}; rows written: {rep.pushed}")
             return 0
 
         if args.command == "qa-week":

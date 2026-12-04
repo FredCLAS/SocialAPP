@@ -84,6 +84,14 @@ class OutreachConfig:
 
 
 @dataclass(frozen=True)
+class SheetsConfig:
+    spreadsheet_id: str | None = None
+    tab: str = "Leads"
+    client_id: str = ""
+    token_url: str = "https://oauth2.googleapis.com/token"
+
+
+@dataclass(frozen=True)
 class Config:
     timezone: ZoneInfo
     dry_run: bool
@@ -95,6 +103,7 @@ class Config:
     media_base_url: str | None = None  # public HTTPS base where published media is reachable
     youtube: YouTubeConfig | None = None
     outreach: OutreachConfig = field(default_factory=OutreachConfig)
+    sheets: SheetsConfig = field(default_factory=SheetsConfig)
 
     def brand(self, key: str) -> Brand:
         try:
@@ -271,6 +280,17 @@ def parse_config(data: dict) -> Config:
         microsoft_token_url=str(ms_raw.get("token_url", OutreachConfig.microsoft_token_url)),
     )
 
+    sh_raw = data.get("sheets", {})
+    sheet_id = sh_raw.get("spreadsheet_id") or None
+    if sheet_id and sheet_id.startswith("REPLACE_"):
+        sheet_id = None
+    sheets = SheetsConfig(
+        spreadsheet_id=sheet_id,
+        tab=str(sh_raw.get("tab", "Leads")),
+        client_id=str(sh_raw.get("client_id", "")),
+        token_url=str(sh_raw.get("token_url", SheetsConfig.token_url)),
+    )
+
     return Config(
         timezone=tz,
         dry_run=bool(data.get("dry_run", True)),
@@ -280,6 +300,7 @@ def parse_config(data: dict) -> Config:
         canva=canva,
         youtube=youtube,
         outreach=outreach,
+        sheets=sheets,
         meta_api_version=str(meta_raw.get("api_version", "v21.0")),
         media_base_url=str(media_base) if media_base else None,
     )
