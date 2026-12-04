@@ -39,7 +39,9 @@ from .oauth import (
 )
 from .secrets import KeychainStore, SecretNotFound
 
-DEFAULT_CONFIG = Path(__file__).resolve().parents[2] / "config" / "brands.toml"
+from .paths import config_path, db_path  # noqa: E402
+
+DEFAULT_CONFIG = config_path()
 
 
 def _date(value: str) -> date:
@@ -52,10 +54,12 @@ def build_parser() -> argparse.ArgumentParser:
     mode = p.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="force dry-run (default from config)")
     mode.add_argument("--live", action="store_true", help="allow live writes (not yet enabled; M10)")
-    p.add_argument("--db", type=Path, default=DEFAULT_DB_PATH)
+    p.add_argument("--db", type=Path, default=db_path())
 
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("check-config", help="validate brands.toml and print a summary")
+    sub.add_parser("setup", help="first run: create folders, config from the template, database")
+    sub.add_parser("doctor", help="check the install: config, placeholders, database, Keychain, options")
 
     m = sub.add_parser("migrate", help="apply or roll back database migrations")
     m.add_argument("--down-to", type=int, default=None, help="roll back until this version")
@@ -347,6 +351,10 @@ def _now(value: str | None = None):
     return datetime.fromisoformat(value) if value else datetime.now(timezone.utc)
 
 
+def entry() -> None:
+    raise SystemExit(main())
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
@@ -362,6 +370,19 @@ def main(argv: list[str] | None = None) -> int:
     else:
         dry_run = cfg.dry_run
     guard = Guard(dry_run=dry_run)
+
+    if args.command == "setup":
+        from .doctor import setup
+        for line in setup(args.config if args.config != config_path() else None):
+            print(line)
+        return 0
+
+    if args.command == "doctor":
+        from .doctor import doctor
+        rows = doctor()
+        for status, check, detail in rows:
+            print(f"[{status:<7}] {check}" + (f": {detail}" if detail else ""))
+        return 0 if all(r[0] != "MISSING" for r in rows) else 1
 
     if args.command == "check-config":
         print(f"config ok: {len(cfg.brands)} brands, timezone {cfg.timezone.key}")

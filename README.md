@@ -252,3 +252,18 @@ python -m socialops --live crm-sync --brand clas_by_fred
 - Stage edits you type in the sheet are applied through the same rules as the app. You can't move a lead to qualified in the sheet; that stays an approval in the app.
 - Rows are rewritten only when they differ.
 - Values starting with `=`, `+`, `-`, or `@` are stored as text.
+
+## Install as an app (M13, local, unsigned)
+
+Build on your Mac (hdiutil is macOS-only):
+
+```bash
+cd ~/Desktop/socialapp      # your clone
+packaging/build_dmg.sh      # writes dist/SocialOps-<version>.dmg
+```
+
+Install from the disk image: run `install.command` (see `README-INSTALL.txt` inside the image). It creates `~/Library/Application Support/SocialOps/` with its own Python environment, runs `socialops setup`, and runs `socialops doctor`. Existing config and database files are kept.
+
+Check any copy: `socialops doctor` lists what is still a placeholder and what is missing. Config resolution order: `SOCIALOPS_CONFIG`, then the app's `brands.toml`, then the template packaged with the app.
+
+Not signed or notarized yet. Other Macs will show a warning until Developer ID signing is set up (needs the Apple Developer Program).

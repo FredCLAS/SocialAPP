@@ -1,0 +1,117 @@
+# Non-secret configuration. Secrets live in macOS Keychain only.
+timezone = "America/New_York"
+dry_run = true          # global default; --live is not available until M10
+
+[canva]
+# Canva Connect OAuth. Pamela creates the integration in her Canva developer account
+# and pastes its client ID here. Endpoints below are from Canva's docs; verify before first use.
+client_id = "REPLACE_WITH_CANVA_CLIENT_ID"
+authorize_url = "https://www.canva.com/api/oauth/authorize"
+token_url = "https://api.canva.com/rest/v1/oauth/token"
+redirect_port = 8765
+api_base = "https://api.canva.com/rest/v1"
+api_verified = false   # flip to true only after checking the autofill/export paths in visual.py against Canva's docs
+scopes = ["design:content:read", "design:content:write", "design:meta:read", "asset:write", "brandtemplate:meta:read", "brandtemplate:content:read", "folder:read"]
+
+[meta]
+api_version = "v21.0"   # Graph API version; verify current before go-live
+
+[media]
+# Instagram and Facebook fetch media from a public URL. Hosting decision pending (see open questions).
+public_base_url = "https://whimsical-sprite-d0ccf7.netlify.app/social-media"
+
+[youtube]
+# Google Cloud OAuth desktop client for the Class by Fred channel (verified). Client ID is not secret.
+# Client secret goes in Keychain: socialops.youtube / client_secret. Tokens: socialops.youtube / access_token, refresh_token.
+client_id = "REPLACE_GOOGLE_CLIENT_ID"
+token_url = "https://oauth2.googleapis.com/token"
+category_id = "27"
+
+[outreach]
+# Cold email for clas_by_fred only. Sender is outreach_sender above (Microsoft 365, confirm domain).
+calendly_url = "REPLACE_CALENDLY_URL"   # required in every outreach email
+daily_cap = 30                           # hard max 30
+
+[microsoft]
+# Microsoft Entra app (delegated Mail.Send, Mail.Read, offline_access). Client ID is not secret.
+# Tokens live in Keychain under socialops.microsoft (access_token, refresh_token, expires_at).
+client_id = "REPLACE_MICROSOFT_CLIENT_ID"
+token_url = "https://login.microsoftonline.com/common/oauth2/v2.0/token"
+
+[sheets]
+# Google Sheets CRM. Spreadsheet ID is the long id in the sheet's URL (not secret).
+# Uses the same Google Cloud desktop client as YouTube unless client_id is set here.
+# Tokens and client secret live in Keychain under socialops.google (access_token, refresh_token, client_secret).
+spreadsheet_id = "REPLACE_SPREADSHEET_ID"
+tab = "Leads"
+client_id = ""
+
+[llm]
+model = "claude-haiku-5-5"   # caption drafting; key lives in Keychain as socialops.claude / api_key
+max_tokens = 800
+max_drafts_per_run = 25
+
+[footer]
+company = "CLAS by Fred"
+postal_address = "6271 St Augustine Rd Ste 24, Jacksonville, FL 32217, US"
+
+[brands.clas_by_fred]
+display_name = "CLAS by Fred"
+website = "https://classbyfred.com"
+outreach_sender = "fred@clasbyfred.com"   # cold email only; Microsoft 365 on clasbyfred.com (confirm domain is owned)
+assets_subdir = "clas_by_fred"
+canva_template_id = "REPLACE_CANVA_TEMPLATE_ID"   # Canva brand template for CLAS image posts
+canva_fields = { headline = "subject", hook = "hook", cta = "cta" }
+
+  [brands.clas_by_fred.platforms.facebook]
+  account_id = "REPLACE_CLAS_FB_PAGE_ID"
+  per_week = 7
+  video_per_week = 3
+  days = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+  post_time = "08:30"
+  mix = { image_checklist = 4, question = 2, webinar_cta = 1 }
+
+  [brands.clas_by_fred.platforms.instagram]
+  account_id = "REPLACE_CLAS_IG_BUSINESS_ID"
+  per_week = 7
+  video_per_week = 3
+  days = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+  post_time = "08:30"
+  mix = { image_checklist = 4, question = 2, webinar_cta = 1 }
+
+  [brands.clas_by_fred.platforms.linkedin]
+  per_week = 3
+  video_per_week = 0
+  days = ["tue", "wed", "thu"]
+  post_time = "10:00"
+  manual_post = true
+  mix = { standard = 3 }
+
+  [brands.clas_by_fred.platforms.youtube]
+  per_week = 0            # replay per webinar, not weekly
+  video_per_week = 0
+  days = []
+  post_time = "10:00"
+  upload_deadline_hours = 48
+
+[brands.pamela_art]
+display_name = "Pamela Patton"
+website = "https://www.pamelapatton.art"
+contact_email = "pam@pamelapatton.art"   # contact/from identity only; no cold outreach for this brand
+assets_subdir = "pamela_art"
+
+  [brands.pamela_art.platforms.facebook]
+  account_id = "REPLACE_PAMELA_FB_PAGE_ID"
+  per_week = 4
+  video_per_week = 0
+  days = ["mon", "wed", "fri", "sun"]
+  post_time = "08:30"
+  mix = { art = 4 }
+
+  [brands.pamela_art.platforms.instagram]
+  account_id = "REPLACE_PAMELA_IG_BUSINESS_ID"
+  per_week = 4
+  video_per_week = 0
+  days = ["mon", "wed", "fri", "sun"]
+  post_time = "08:30"
+  mix = { art = 4 }
